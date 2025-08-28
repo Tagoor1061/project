@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="city-weather-header">
+        <a href="{{ url_for('weather.weather_dashboard') }}" class="back-btn">← Back to Dashboard</a>
+        <h1>🌤️ {{ city }} Weather Details</h1>
+        <p>Comprehensive weather information for {{ city }}, Andhra Pradesh</p>
+    </div>
+
+    {% if weather_data %}
+    <div class="city-weather-grid">
+        <!-- Main Weather Card -->
+        <div class="main-weather-card">
+            <div class="main-temp">
+                <span class="temp-value">{{ weather_data.temperature }}</span>
+                <span class="temp-unit">°C</span>
+            </div>
+            <div class="weather-condition">
+                <span class="condition-text">{{ weather_data.condition }}</span>
+            </div>
+        </div>
+
+        <!-- Weather Details Cards -->
+        <div class="detail-cards-grid">
+            <div class="detail-card">
+                <div class="detail-icon">💨</div>
+                <div class="detail-content">
+                    <h4>Wind</h4>
+                    <p class="detail-value">{{ weather_data.wind_speed }} km/h</p>
+                    <p class="detail-subtext">{{ weather_data.wind_direction }}</p>
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <div class="detail-icon">💧</div>
+                <div class="detail-content">
+                    <h4>Humidity</h4>
+                    <p class="detail-value">{{ weather_data.humidity }}%</p>
+                    <p class="detail-subtext">Relative Humidity</p>
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <div class="detail-icon">📊</div>
+                <div class="detail-content">
+                    <h4>Pressure</h4>
+                    <p class="detail-value">{{ weather_data.pressure }} hPa</p>
+                    <p class="detail-subtext">Atmospheric Pressure</p>
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <div class="detail-icon">🌧️</div>
+                <div class="detail-content">
+                    <h4>Precipitation</h4>
+                    <p class="detail-value">{{ weather_data.precipitation }} mm</p>
+                    <p class="detail-subtext">Last hour</p>
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <div class="detail-icon">👁️</div>
+                <div class="detail-content">
+                    <h4>Visibility</h4>
+                    <p class="detail-value">{{ weather_data.visibility }} km</p>
+                    <p class="detail-subtext">Horizontal visibility</p>
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <div class="detail-icon">☀️</div>
+                <div class="detail-content">
+                    <h4>UV Index</h4>
+                    <p class="detail-value">{{ weather_data.uv_index }}</p>
+                    <p class="detail-subtext">Ultraviolet index</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="metadata-section">
+        <h3>📋 Weather Data Information</h3>
+        <div class="metadata-grid">
+            <div class="metadata-item">
+                <span class="metadata-label">Last Updated:</span>
+                <span class="metadata-value">{{ weather_data.last_updated }}</span>
+            </div>
+            <div class="metadata-item">
+                <span class="metadata-label">Data Source:</span>
+                <span class="metadata-value">WeatherAPI.com</span>
+            </div>
+            <div class="metadata-item">
+                <span class="metadata-label">Coordinates:</span>
+                <span class="metadata-value">
+                    {{ "%.4f"|format(weather_data.lat|default(0)) }}, 
+                    {{ "%.4f"|format(weather_data.lon|default(0)) }}
+                </span>
+            </div>
+            {% if weather_data.is_fallback %}
+            <div class="metadata-item">
+                <span class="metadata-label">Data Status:</span>
+                <span class="metadata-value warning">⚠️ Using Fallback Data</span>
+            </div>
+            {% else %}
+            <div class="metadata-item">
+                <span class="metadata-label">Data Status:</span>
+                <span class="metadata-value success">✅ Live Data</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% else %}
+    <div class="error-message">
+        <h3>⚠️ Weather Data Unavailable</h3>
+        <p>Sorry, we couldn't retrieve weather data for {{ city }} at this time.</p>
+        <a href="{{ url_for('weather.weather_dashboard') }}" class="btn btn-primary">
+            Return to Dashboard
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.city-weather-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding: 2rem 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 10px;
+    position: relative;
+}
+
+.back-btn {
+    position: absolute;
+    left: 2rem;
+    top: 2rem;
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.back-btn:hover {
+    text-decoration: underline;
+}
+
+.city-weather-header h1 {
+    margin: 0;
+    font-size: 2.5rem;
+}
+
+.city-weather-header p {
+    margin: 0.5rem 0 0 0;
+    opacity: 0.9;
+}
+
+.city-weather-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.main-weather-card {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.main-temp {
+    margin-bottom: 1rem;
+}
+
+.temp-value {
+    font-size: 4rem;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.temp-unit {
+    font-size: 2rem;
+    color: #666;
+}
+
+.weather-condition {
+    font-size: 1.2rem;
+    color: #666;
+    font-weight: 500;
+}
+
+.detail-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
+
+.detail-card {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.detail-icon {
+    font-size: 2rem;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+    border-radius: 50%;
+}
+
+.detail-content h4 {
+    margin: 0 0 0.5rem 0;
+    color: #2c3e50;
+}
+
+.detail-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #2c3e50;
+    margin: 0;
+}
+
+.detail-subtext {
+    color: #666;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.metadata-section {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.metadata-section h3 {
+    margin: 0 0 1rem 0;
+    color: #2c3e50;
+}
+
+.metadata-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.metadata-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem;
+    background: #f8f9fa;
+    border-radius: 6px;
+}
+
+.metadata-label {
+    font-weight: 500;
+    color: #666;
+}
+
+.metadata-value {
+    color: #2c3e50;
+    font-weight: 500;
+}
+
+.metadata-value.warning {
+    color: #dc3545;
+}
+
+.metadata-value.success {
+    color: #28a745;
+}
+
+.error-message {
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.error-message h3 {
+    color: #dc3545;
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 768px) {
+    .city-weather-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .detail-cards-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .back-btn {
+        position: static;
+        margin-bottom: 1rem;
+        display: inline-block;
+    }
+    
+    .city-weather-header {
+        padding: 1.5rem;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<nav class="main-navbar">
+    <img src="{{ url_for('static', filename='img/guntur-municipal-corporation-logo.jpg') }}" alt="Guntur Logo" class="logo">
+    <span class="main-title">DEPARTMENT OF GOVERNMENT MUNICIPAL CORPORATION, GUNTUR</span>
+</nav>
+
+<nav class="secondary-navbar">
+    <ul>
+        <li><a href="{{ url_for('main.home') }}">Home</a></li>
+        <li><a href="{{ url_for('news.news') }}">News</a></li>
+        <li><a href="{{ url_for('services.services') }}">Services</a></li>
+        <li><a href="{{ url_for('about.about') }}">About</a></li>
+        {% if current_user.is_authenticated %}
+            <li><a href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('viewmap.view_map') }}">View Map</a></li>
+        {% endif %}
+    </ul>
+</nav>
+
+<div class="marquee-container">
+    <div class="marquee">
+        WELCOME TO GUNTUR MUNICIPAL CORPORATION
+        <span class="sub-text">Your trusted source for local services, resources, and updates.</span>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flashes">
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+{% if not current_user.is_authenticated %}
+<div class="auth-buttons">
+    <a href="{{ url_for('auth.login') }}" class="btn">Login</a>
+    <a href="{{ url_for('auth.register') }}" class="btn">Register</a>
+</div>
+{% endif %}
+
+<div class="watermark-bg">
+    <div class="watermark-content">
+        <div class="slideshow-container">
+            <div class="mySlides">
+                <img src="{{ url_for('static', filename='img/img1.webp') }}" alt="Image 1">
+            </div>
+            <div class="mySlides">
+                <img src="{{ url_for('static', filename='img/img2.webp') }}" alt="Image 2">
+            </div>
+            <div class="mySlides">
+                <img src="{{ url_for('static', filename='img/img3.webp') }}" alt="Image 3">
+            </div>
+            <div class="mySlides">
+                <img src="{{ url_for('static', filename='img/img4.webp') }}" alt="Image 4">
+            </div>
+        </div>
+        
+        <script>
+            let slideIndex = 0;
+            showSlides();
+
+            function showSlides() {
+                let i;
+                const slides = document.getElementsByClassName("mySlides");
+                for (i = 0; i < slides.length; i++) {
+                    slides[i].style.display = "none";  
+                }
+                slideIndex++;
+                if (slideIndex > slides.length) {slideIndex = 1}    
+                slides[slideIndex - 1].style.display = "block";  
+                setTimeout(showSlides, 3000); // Change image every 3 seconds
+            }
+        </script>
+    </div>
+</div>
+
+<footer>
+    <div class="contacts">
+        <p>Contacts: (123) 456-7890 | info@gunturmunicipal.gov</p>
+        <p>Address: 123 Main Street, Guntur, AP</p>
+    </div>
+</footer>
+{% endblock %}

@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="weather-header">
+        <h1>🌤️ Andhra Pradesh Weather Dashboard</h1>
+        <p>Real-time weather data for major cities in Andhra Pradesh</p>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-error">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <div class="weather-controls">
+        <button id="refresh-btn" class="btn btn-primary">
+            🔄 Refresh Data
+        </button>
+        <span id="last-updated" class="last-updated">
+            Last updated: <span id="update-time">--</span>
+        </span>
+    </div>
+
+    <div class="weather-grid">
+        {% for data in weather_data %}
+        <div class="weather-card" data-city="{{ data.location }}">
+            <div class="weather-card-header">
+                <h3>{{ data.location }}</h3>
+                <span class="weather-condition">{% if data.condition %}{{ data.condition }}{% else %}--{% endif %}</span>
+            </div>
+            
+            <div class="weather-card-body">
+                <div class="weather-temp">
+                    <span class="temp-value">{% if data.temperature %}{{ data.temperature }}{% else %}--{% endif %}</span>
+                    <span class="temp-unit">°C</span>
+                </div>
+                
+                <div class="weather-details">
+                    <div class="detail-item">
+                        <span class="detail-icon">💨</span>
+                        <span class="detail-value">{% if data.wind_speed %}{{ data.wind_speed }}{% else %}--{% endif %} km/h</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">💧</span>
+                        <span class="detail-value">{% if data.humidity %}{{ data.humidity }}{% else %}--{% endif %}%</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">📊</span>
+                        <span class="detail-value">{% if data.pressure %}{{ data.pressure }}{% else %}--{% endif %} hPa</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="weather-card-footer">
+                <span class="update-time">Updated: {% if data.last_updated %}{{ data.last_updated }}{% else %}--{% endif %}</span>
+                {% if data.is_fallback %}
+                <span class="fallback-badge">⚠️ Fallback Data</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="weather-summary">
+        <h3>🌡️ Andhra Pradesh Weather Summary</h3>
+        <div id="summary-stats" class="summary-stats">
+            <div class="stat-item">
+                <span class="stat-label">Avg Temperature</span>
+                <span class="stat-value" id="avg-temp">-- °C</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Avg Humidity</span>
+                <span class="stat-value" id="avg-humidity">-- %</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Cities Monitored</span>
+                <span class="stat-value" id="total-cities">{{ weather_data|length }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.weather-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding: 2rem 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 10px;
+}
+
+.weather-header h1 {
+    margin: 0;
+    font-size: 2.5rem;
+}
+
+.weather-header p {
+    margin: 0.5rem 0 0 0;
+    opacity: 0.9;
+}
+
+.weather-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.last-updated {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.weather-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.weather-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e9ecef;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.weather-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.weather-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.weather-card-header h3 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.3rem;
+}
+
+.weather-condition {
+    color: #666;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.weather-temp {
+    text-align: center;
+    margin: 1rem 0;
+}
+
+.temp-value {
+    font-size: 3rem;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.temp-unit {
+    font-size: 1.5rem;
+    color: #666;
+}
+
+.weather-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+.detail-item {
+    text-align: center;
+    padding: 0.5rem;
+    background: #f8f9fa;
+    border-radius: 6px;
+}
+
+.detail-icon {
+    font-size: 1.2rem;
+    display: block;
+    margin-bottom: 0.2rem;
+}
+
+.detail-value {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.weather-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e9ecef;
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.fallback-badge {
+    background: #fff3cd;
+    color: #856404;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+}
+
+.weather-summary {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.weather-summary h3 {
+    margin: 0 0 1rem 0;
+    color: #2c3e50;
+}
+
+.summary-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.stat-item {
+    text-align: center;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.stat-label {
+    display: block;
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 0.5rem;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.alert-error {
+    background: #f8d7da;
+    color: #721c24;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    border: 1px solid #f5c6cb;
+}
+
+@media (max-width: 768px) {
+    .weather-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .weather-controls {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .summary-stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script src="{{ url_for('static', filename='js/weather.js') }}"></script>
+{% endblock %}

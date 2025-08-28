@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}News{% endblock %}
+
+{% block content %}
+<h1>GDELT News</h1>
+<form id="news-form">
+    <input type="text" name="query" placeholder="Enter search query" required>
+    <button type="submit">Fetch News</button>
+</form>
+
+<div id="news-results"></div>
+
+<script>
+    document.getElementById('news-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const query = this.query.value;
+        fetch(`/news/fetch?query=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                const resultsDiv = document.getElementById('news-results');
+                resultsDiv.innerHTML = '';
+                if (data.error) {
+                    resultsDiv.innerHTML = `<p>${data.error}</p>`;
+                } else {
+                    data.articles.forEach(article => {
+                        const articleDiv = document.createElement('div');
+                        articleDiv.innerHTML = `<h3>${article.title}</h3><p>${article.description}</p>`;
+                        resultsDiv.appendChild(articleDiv);
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching news:', error);
+            });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ news_item.title }} - Guntur Municipal Corporation{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.home') }}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('news.news') }}">News</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Article</li>
+                </ol>
+            </nav>
+
+            <article>
+                {% if news_item.image_url %}
+                <img src="{{ news_item.image_url }}" class="img-fluid rounded mb-4" alt="{{ news_item.title }}">
+                {% endif %}
+
+                <h1 class="mb-3">{{ news_item.title }}</h1>
+                
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <span class="text-muted">
+                            <i class="fas fa-newspaper"></i> {{ news_item.source }}
+                            <span class="mx-2">|</span>
+                            <i class="fas fa-calendar"></i> {{ news_item.published_date.strftime('%B %d, %Y at %H:%M') }}
+                        </span>
+                    </div>
+                    {% if news_item.is_flood_related %}
+                    <span class="badge bg-danger">Flood Alert</span>
+                    {% endif %}
+                </div>
+
+                <div class="news-content mb-4">
+                    {{ news_item.content|replace('\n', '<br>')|safe }}
+                </div>
+
+                {% if news_item.external_url %}
+                <div class="mb-4">
+                    <a href="{{ news_item.external_url }}" target="_blank" class="btn btn-outline-primary">
+                        <i class="fas fa-external-link-alt"></i> Read original article
+                    </a>
+                </div>
+                {% endif %}
+
+                <div class="card">
+                    <div class="card-header">
+                        <h6>Article Information</h6>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-3">Category:</dt>
+                            <dd class="col-sm-9">{{ news_item.category|title }}</dd>
+                            
+                            <dt class="col-sm-3">Source:</dt>
+                            <dd class="col-sm-9">{{ news_item.source }}</dd>
+                            
+                            <dt class="col-sm-3">Published:</dt>
+                            <dd class="col-sm-9">{{ news_item.published_date.strftime('%B %d, %Y') }}</dd>
+                            
+                            <dt class="col-sm-3">Flood Related:</dt>
+                            <dd class="col-sm-9">{{ 'Yes' if news_item.is_flood_related else 'No' }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </article>
+
+            <div class="mt-4">
+                <a href="{{ url_for('news.news') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to News
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.news-content {
+    line-height: 1.8;
+    font-size: 1.1rem;
+}
+
+.news-content br {
+    margin-bottom: 1rem;
+    display: block;
+    content: "";
+}
+</style>
+{% endblock %}
